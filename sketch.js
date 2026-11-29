@@ -154,13 +154,34 @@ async function preLoadImages() {
   pinkyAssets.up = await loadImage("assets/character/ghosts/pinky/pinky_up.png");
 }
 
+
 async function setup() {
   await preLoadImages();
+  
+  // Canvas and maze setup
   maze = new MazeGrid();
-  pacman = new PacMan();
   let dimensions = maze.calculateDimensions();
   let canvas = createCanvas(dimensions.width, dimensions.height);
   canvas.parent('canvas-container');
+  
+  // Initialize pacman at spawn
+  pacman = new PacMan(15, 9);
+  pacman.initialPosition(maze.gridConfig.cellSize);
+  window.setInterval(changePacmanFrame, 110);
+}
+
+// Animate frame
+function changePacmanFrame() {
+  if (pacman) {
+    pacman.animateFrame();
+  }
+}
+
+// Call key press
+function keyPressed() {
+  if (pacman) {
+    pacman.keyPressed();
+  }
 }
 
 function draw() {
@@ -168,11 +189,14 @@ function draw() {
   maze.drawWalls();
   maze.drawPills();
 
-  // Draw character
-  pacman.drawPacman(maze);
+  // Update and draw pacman
+  pacman.movePacman(maze);
+  pacman.drawPacman(maze.gridConfig.cellSize);
+  pacman.drawDirectionArrow(maze.gridConfig.cellSize);
 }
 
 function windowResized() {
   let dimensions = maze.calculateDimensions();
   resizeCanvas(dimensions.width, dimensions.height);
+  pacman.initialPosition(maze.gridConfig.cellSize);
 }

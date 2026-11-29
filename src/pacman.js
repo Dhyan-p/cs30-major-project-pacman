@@ -1,17 +1,17 @@
 // Source code for Pac-Man
 
 class PacMan {
-  constructor() {
-    this.row = 0;
-    this.col = 0;
+  constructor(startRow, startCol) {
+    this.row = startRow;
+    this.col = startCol;
+    this.targetRow = startRow;
+    this.targetCol = startCol;
     this.pacmanX = 0;
     this.pacmanY = 0;
     this.startX = 0;
     this.startY = 0;
     this.targetX = 0;
     this.targetY = 0;
-    this.targetRow = 0;
-    this.targetCol = 0;
     this.progress = 0; // O at start 1 when reached the target
     this.pacmanSpeed = 0.08; // How much progress increases per frame
     this.isMoving = false;
@@ -19,40 +19,197 @@ class PacMan {
     this.nextDirection = "left"; // Player queue direction
     this.arrowDirection = "arrowLeft";
     this.curentPacmanFrame = 1;
+    this.score = 0;
+  }
+
+  // Initial position
+  initialPosition(cellSize) {
+    this.pacmanX = this.col * cellSize + cellSize/2;
+    this.pacmanY = this.row * cellSize + cellSize/2;
+    this.startX = this.pacmanX;
+    this.startY = this.pacmanY;
+    this.targetX = this.pacmanX;
+    this.targetY = this.pacmanY;
+  }
+
+  // Check key input
+  keyPressed() {
+    let checkKey = key.toLowerCase();
+
+    if (checkKey === "a" || key === LEFT_ARROW) {
+      this.nextDirection = "left";
+      this.arrowDirection = "arrowLeft";
+    }
+    else if (checkKey === "d" || key === RIGHT_ARROW) {
+      this.nextDirection = "right";
+      this.arrowDirection = "arrowRight";
+    }
+    else if (checkKey === "w" || key === UP_ARROW) {
+      this.nextDirection = "up";
+      this.arrowDirection = "arrowUp";
+    }
+    else if (checkKey === "s" || key === DOWN_ARROW) {
+      this.nextDirection = "down";
+      this.arrowDirection = "arrowDown";
+    }
+
+    // Mid-tile U-turn
+    if (this.isMoving && this.isOpposite(this.currentDirection, this.nextDirection)) {
+      // Change direction and target tile
+      this.currentDirection = this.nextDirection;
+      let tempRow = this.row;
+      let tempCol = this.col;
+      this.row = this.targetRow;
+      this.col = this.targetCol;
+      this.targetRow = tempRow;
+      this.targetCol = tempCol;
+      
+      // X, Y and progress change
+      let cellSize = maze.gridConfig.cellSize;
+      this.startX = this.pacmanX;
+      this.startY = this.pacmanY;
+      this.targetX = this.targetCol * cellSize + cellSize/2;
+      this.targetY = this.targetRow * cellSize + cellSize/2;
+      this.progress = 1.0 - this.progress;
+    }
+  }
+
+  // Check opposite direction
+  isOpposite(dir1, dir2) {
+    return dir1 === "left" && dir2 === "right" || dir1 === "right" && dir2 === "left" || dir1 === "up" && dir2 === "down" || dir1 === "down" && dir2 === "up";
+  }
+
+  // Move pacman using lerp
+  movePacman(maze) {
+    let cellSize = maze.gridConfig.cellSize;
+
+    // If not moving or reached the target till claculate the next tile if can move to.
+    if (!this.isMoving) {
+      let choosenDirection = this.currentDirection;
+      let nextOffSet = this.getOffSet(this.nextDirection);
+      let nextTestRow = this.row + nextOffSet.row;
+      let nextTestCol = this.col + nextOffSet.col;
+
+      // Check if can move to nextTest Row and Col
+      if (this.canMoveTo(nextTestRow, nextTestCol, maze)) {
+        choosenDirection = this.nextDirection;
+      }
+
+      let currentOffSet = this.getOffSet(choosenDirection);
+      let targetRow = this.row + currentOffSet.row;
+      let targetCol = this.col + currentOffSet.col;
+
+      // Check if can move to target Row and Col
+      if (this.canMoveTo(targetRow, targetCol, maze)) {
+        this.currentDirection = choosenDirection;
+        this.targetRow = targetRow;
+        this.targetCol = targetCol;
+
+        // X and Y positions
+        this.startX = this.col * cellSize + cellSize/2;
+        this.startY = this.row * cellSize + cellSize/2;
+        this.targetX = this.targetCol * cellSize + cellSize/2;
+        this.targetY = this. targetRow * cellSize + cellSize/2;
+
+        // Progress
+        this.progress = 0;
+        this.isMoving = true;
+      }
+    }
+
+    // When isMoving, make pacman move with lerp
+    if (this.isMoving) {
+      this.progress += this.pacmanSpeed;
+
+      // When pacman reached the target tile the progress would be 1 or higher
+      if (this.progress >= 1.0) {
+        this.pacmanX = this.targetX;
+        this.pacmanY = this.targetY;
+        this.row = this.targetRow;
+        this.col = this.targetCol;
+        this.progress = 0;
+        this.isMoving = false;
+      }
+      else {
+        this.pacmanX = lerp(this.startX, this.targetX, this.progress);
+        this.pacmanY = lerp(this.startY, this.targetY, this.progress);
+      }
+    }
+  }
+
+  // Calculate grid offSet
+  getOffSet(dir) {
+    if (dir === "left") {
+      return {col: -1, row: 0};
+    }
+    if (dir === "right") {
+      return {col: 1, row: 0};
+    }
+    if (dir === "up") {
+      return {col: 0, row: -1};
+    }
+    if (dir === "down") {
+      return {col: 0, row: 1};
+    }
+  }
+
+  // Boundary and wall collision
+  canMoveTo(checkRow, checkCol, maze) {
+    if (checkRow < 0 || checkRow >= maze.gridConfig.totalRows || checkCol < 0 || checkCol >= maze.gridConfig.totalCol) {
+      return false;
+    }
+    return maze.matrix[checkRow][checkCol] !== IDENTIFIERS.WALL;
   }
 
   // Draw Pac-Man
-  drawPacman(maze) {
+  drawPacman(cellSize) {
     push();
     let pacmanImg = pacmanAssets[this.currentDirection];
 
     // Common variables that does not change for image
     let dx = this.pacmanX;
     let dy = this.pacmanY;
-    let size = maze.gridConfig.cellSize;
+    let size = cellSize;
 
     // Start position, width, and height
-    let sy = 0;
-    let sx = null;
     let sWidth = pacmanImg.width / pacmanAssets.numsFrame;
     let sHeight = pacmanImg.height;
-
-    // Set sx variables depending on the frame; also 1, 2, 3, and 4 is the frame number inside the image
-    if (this.curentPacmanFrame === 1) {
-      sx = 0;
-    }
-    if (this.curentPacmanFrame === 2) {
-      sx = sWidth;
-    }
-    if (this.curentPacmanFrame === 3) {
-      sx = 2*sWidth;
-    }
-    if (this.curentPacmanFrame === 4) {
-      sx = 3*sWidth;
-    }
+    let sy = 0;
+    let sx = (this.curentPacmanFrame - 1) * sWidth;
 
     imageMode(CENTER);
     image(pacmanImg, dx, dy, size, size, sx, sy, sWidth, sHeight);
+    pop();
+  }
+
+  // Sprite animation
+  animateFrame() {
+    if (this.curentPacmanFrame >= pacmanAssets.numsFrame) {
+      this.curentPacmanFrame = 1;
+    }
+    else {
+      this.curentPacmanFrame++;
+    }
+  }
+
+  // Draw direction arrow
+  drawDirectionArrow(cellSize) {
+    push();
+    // Pick the direction image
+    let directionArrowImg = pacmanAssets[this.arrowDirection];
+
+    // Get grid offsets for the nextDirection
+    let distance = cellSize * 0.2; // get the arrow image center to pacman so the arrow stays near pacman
+    let offSet = this.getOffSet(this.nextDirection);
+    let dx = this.pacmanX + offSet.col * distance;
+    let dy = this.pacmanY + offSet.row * distance;
+
+    // Scaling arrow size
+    let dWidth = cellSize * 1.95;
+    let dHeight = cellSize * 1.95;
+
+    imageMode(CENTER);
+    image(directionArrowImg, dx, dy, dWidth, dHeight);
     pop();
   }
 }
