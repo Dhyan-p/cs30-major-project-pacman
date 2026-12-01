@@ -15,6 +15,7 @@ class PacMan {
     this.progress = 0; // O at start 1 when reached the target
     this.pacmanSpeed = 0.08; // How much progress increases per frame
     this.isMoving = false;
+    this.inTunnel = false; // True if try to move from left to right or right to left at row 9. Teleportation
     this.currentDirection = "left"; // Default direction
     this.nextDirection = "left"; // Player queue direction
     this.arrowDirection = "arrowLeft";
@@ -34,6 +35,11 @@ class PacMan {
 
   // Check key input
   keyPressed() {
+    // When in transit, in other word while in tunnel disable all keys
+    if (this.inTunnel) {
+      return;
+    }
+
     let checkKey = key.toLowerCase();
 
     if (checkKey === "a" || key === LEFT_ARROW) {
@@ -155,9 +161,35 @@ class PacMan {
 
   // Boundary and wall collision
   canMoveTo(checkRow, checkCol, maze) {
-    if (checkRow < 0 || checkRow >= maze.gridConfig.totalRows || checkCol < 0 || checkCol >= maze.gridConfig.totalCol) {
+    // Standard Vertical Check
+    if (checkRow < 0 || checkRow >= maze.gridConfig.totalRows) {
       return false;
     }
+    
+    // Special check when on Row 9
+    if (checkRow === 9) {
+      // When entered from left
+      if (this.col === -1 && this.currentDirection === "left" && this.pacmanX < maze.gridConfig.cellSize) {
+        this.inTunnel = true;
+        this.nextDirection = "left";
+        this.col = maze.gridConfig.totalCols;
+      }
+      // When entered from right
+      else if (this.col === maze.gridConfig.totalCols && this.currentDirection === "right") {
+        this.inTunnel = true;
+        this.nextDirection = "right";
+        this.col = -1;
+      }
+      if (this.col === 0 || this.col === maze.gridConfig.totalCols) {
+        this.inTunnel = false;
+      }
+    }
+
+    // Standard Horizontal Check
+    if (checkCol < -1 || checkCol > maze.gridConfig.totalCols) {
+      return false;
+    }
+
     return maze.matrix[checkRow][checkCol] !== IDENTIFIERS.WALL;
   }
 
