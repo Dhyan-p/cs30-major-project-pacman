@@ -203,7 +203,7 @@ function drawScore() {
   fill("white");
   textSize(18);
   textAlign(LEFT, TOP);
-  text("Score: " + (pacman.score), 0, 0, 10, 10);
+  text("SCORE: " + pacman.score, 0, 0);
   pop();
 }
 

@@ -148,7 +148,7 @@ class PacMan {
         if (this.row === 9 && this.col === maze.gridConfig.totalCols) {
           this.col = -1;
           this.targetCol = 0;
-          this.startX = (-1 * cellSize) + cellSize/2;
+          this.startX = -1 * cellSize + cellSize/2;
           this.startY = 9 * cellSize + cellSize/2;
           this.targetX = cellSize/2;
           this.targetY = 9 * cellSize + cellSize/2;
@@ -158,7 +158,7 @@ class PacMan {
         else if (this.row === 9 && this.col === -1) {
           this.col = maze.gridConfig.totalCols;
           this.targetCol = maze.gridConfig.totalCols - 1;
-          this.startX = (maze.gridConfig.totalCols * cellSize) + cellSize/2;
+          this.startX = maze.gridConfig.totalCols * cellSize + cellSize/2;
           this.startY = 9 * cellSize + cellSize/2;
           this.targetX = this.targetCol * cellSize + cellSize/2;
           this.targetY = 9 * cellSize + cellSize/2;
