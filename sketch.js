@@ -191,8 +191,20 @@ function draw() {
 
   // Update and draw pacman
   pacman.movePacman(maze);
+  pacman.checkPillCollision(maze);
   pacman.drawPacman(maze.gridConfig.cellSize);
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
+  drawScore();
+}
+
+// Draw score above the grid on top left
+function drawScore() {
+  push();
+  fill("white");
+  textSize(18);
+  textAlign(LEFT, TOP);
+  text("Score: " + (pacman.score), 0, 0, 10, 10);
+  pop();
 }
 
 function windowResized() {

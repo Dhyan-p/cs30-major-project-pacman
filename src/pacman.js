@@ -16,6 +16,7 @@ class PacMan {
     this.pacmanSpeed = 0.08; // How much progress increases per frame
     this.isMoving = false;
     this.inTunnel = false; // True if try to move from left to right or right to left at row 9. Teleportation
+    this.tunnelEntrance = null; // For ghosts targeting when pacman enters tunnel
     this.currentDirection = "left"; // Default direction
     this.nextDirection = "left"; // Player queue direction
     this.arrowDirection = "arrowLeft";
@@ -111,6 +112,17 @@ class PacMan {
         this.targetRow = targetRow;
         this.targetCol = targetCol;
 
+        // When entered in tunnel from right
+        if (targetRow === 9 && targetCol === maze.gridConfig.totalCols) {
+          this.inTunnel = true;
+          this.tunnelEntrance = {row: 9, col: 18};
+        }
+        // When entered in tunnel from left
+        else if (targetRow === 9 && targetCol === -1) {
+          this.inTunnel = true;
+          this.tunnelEntrance = {row: 9, col: 0};
+        }
+
         // X and Y positions
         this.startX = this.col * cellSize + cellSize/2;
         this.startY = this.row * cellSize + cellSize/2;
@@ -129,12 +141,42 @@ class PacMan {
 
       // When pacman reached the target tile the progress would be 1 or higher
       if (this.progress >= 1.0) {
-        this.pacmanX = this.targetX;
-        this.pacmanY = this.targetY;
         this.row = this.targetRow;
         this.col = this.targetCol;
+
+        // When completely off screen teleport to other side
+        if (this.row === 9 && this.col === maze.gridConfig.totalCols) {
+          this.col = -1;
+          this.targetCol = 0;
+          this.startX = (-1 * cellSize) + cellSize/2;
+          this.startY = 9 * cellSize + cellSize/2;
+          this.targetX = cellSize/2;
+          this.targetY = 9 * cellSize + cellSize/2;
+          this.progress = 0;
+          return;
+        }
+        else if (this.row === 9 && this.col === -1) {
+          this.col = maze.gridConfig.totalCols;
+          this.targetCol = maze.gridConfig.totalCols - 1;
+          this.startX = (maze.gridConfig.totalCols * cellSize) + cellSize/2;
+          this.startY = 9 * cellSize + cellSize/2;
+          this.targetX = this.targetCol * cellSize + cellSize/2;
+          this.targetY = 9 * cellSize + cellSize/2;
+          this.progress = 0;
+          return;
+        }
+
+        // Return to board
+        this.pacmanX = this.targetX;
+        this.pacmanY = this.targetY;
         this.progress = 0;
         this.isMoving = false;
+
+        // Enable all key
+        if (this.inTunnel && (this.col === 0 || this.col === maze.gridConfig.totalCols - 1)) {
+          this.inTunnel = false;
+          this.tunnelEntrance = null;
+        }
       }
       else {
         this.pacmanX = lerp(this.startX, this.targetX, this.progress);
@@ -169,19 +211,8 @@ class PacMan {
     // Special check when on Row 9
     if (checkRow === 9) {
       // When entered from left
-      if (this.col === -1 && this.currentDirection === "left" && this.pacmanX < maze.gridConfig.cellSize) {
-        this.inTunnel = true;
-        this.nextDirection = "left";
-        this.col = maze.gridConfig.totalCols;
-      }
-      // When entered from right
-      else if (this.col === maze.gridConfig.totalCols && this.currentDirection === "right") {
-        this.inTunnel = true;
-        this.nextDirection = "right";
-        this.col = -1;
-      }
-      if (this.col === 0 || this.col === maze.gridConfig.totalCols) {
-        this.inTunnel = false;
+      if (this.col === -1 || this.col === maze.gridConfig.totalCols) {
+        return true;
       }
     }
 
@@ -243,5 +274,27 @@ class PacMan {
     imageMode(CENTER);
     image(directionArrowImg, dx, dy, dWidth, dHeight);
     pop();
+  }
+
+  // Check pill collision
+  checkPillCollision(maze) {
+    // Check if the current pacman row and col contain a pill and what type of pill
+    for (let pill of maze.pills) {
+      if (!pill.isEaten && pill.row === this.row && pill.col === this.col) {
+        pill.isEaten = true;
+        maze.matrix[this.row][this.col] = IDENTIFIERS.EMPTY;
+
+        // Increase point based on type
+        if (pill.type === "pacpill") {
+          this.score += 10;
+        }
+        else if (pill.type === "powerpill") {
+          this.score += 50;
+        }
+        else if (pill.type === "cherry") {
+          this.score += 100;
+        }
+      }
+    }
   }
 }

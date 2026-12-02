@@ -75,7 +75,9 @@ class MazeGrid {
   // Draw pills
   drawPills() {
     for (let pill of this.pills) {
-      pill.draw(this.gridConfig.cellSize);
+      if (!pill.isEaten) {
+        pill.draw(this.gridConfig.cellSize);
+      }
     }
   }
 
