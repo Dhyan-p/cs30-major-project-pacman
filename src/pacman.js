@@ -21,6 +21,7 @@ class PacMan {
     this.nextDirection = "left"; // Player queue direction
     this.arrowDirection = "arrowLeft";
     this.curentPacmanFrame = 1;
+    this.lives = 3;
     this.score = 0;
   }
 

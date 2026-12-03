@@ -186,6 +186,8 @@ function keyPressed() {
 
 function draw() {
   background("black");
+  
+  // Setup Grid
   maze.drawWalls();
   maze.drawPills();
 
@@ -194,16 +196,41 @@ function draw() {
   pacman.checkPillCollision(maze);
   pacman.drawPacman(maze.gridConfig.cellSize);
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
+
+  // Draw HUD
   drawScore();
+  drawLives();
 }
 
 // Draw score above the grid on top left
 function drawScore() {
   push();
   fill("white");
-  textSize(18);
+  textSize(30);
   textAlign(LEFT, TOP);
-  text("SCORE: " + pacman.score, 0, 0);
+  text(pacman.score, 2, 2);
+  pop();
+}
+
+// Render lives
+function drawLives() {
+  push();
+  let livesImg = pacmanAssets.left;
+
+  let size = maze.gridConfig.cellSize;
+  let startX = size/2;
+  let startY = maze.gridConfig.totalRows*size - size/2;
+  let sWidth = size;
+  let sHeight = size;
+  let sx = size; // First frame
+  let sy = 0;
+
+  imageMode(CENTER);
+  // Draw Sprite for remaining lives
+  for (let i = 0; i < pacman.lives; i++) {
+    let changedX = startX + i*size;
+    image(livesImg, changedX, startY, size, size, sx, sy, sWidth, sHeight);
+  }
   pop();
 }
 
