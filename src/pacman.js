@@ -1,5 +1,10 @@
 // Source code for Pac-Man
 
+// Tunnel const off screen and tunnel row
+const LEFT_TUNNEL_POINT = -1;
+const RIGHT_TUNNEL_POINT = 19;
+const TUNNEL_ROW = 9;
+
 class PacMan {
   constructor(startRow, startCol) {
     this.row = startRow;
@@ -114,12 +119,12 @@ class PacMan {
         this.targetCol = targetCol;
 
         // When entered in tunnel from right
-        if (targetRow === 9 && targetCol === maze.gridConfig.totalCols) {
+        if (targetRow === TUNNEL_ROW && targetCol === RIGHT_TUNNEL_POINT) {
           this.inTunnel = true;
           this.tunnelEntrance = {row: 9, col: 18};
         }
         // When entered in tunnel from left
-        else if (targetRow === 9 && targetCol === -1) {
+        else if (targetRow === TUNNEL_ROW && targetCol === LEFT_TUNNEL_POINT) {
           this.inTunnel = true;
           this.tunnelEntrance = {row: 9, col: 0};
         }
@@ -146,23 +151,23 @@ class PacMan {
         this.col = this.targetCol;
 
         // When completely off screen teleport to other side
-        if (this.row === 9 && this.col === maze.gridConfig.totalCols) {
-          this.col = -1;
-          this.targetCol = 0;
-          this.startX = -1 * cellSize + cellSize/2;
-          this.startY = 9 * cellSize + cellSize/2;
+        if (this.row === TUNNEL_ROW && this.col === RIGHT_TUNNEL_POINT) {
+          this.col = LEFT_TUNNEL_POINT;
+          this.targetCol = LEFT_TUNNEL_POINT + 1;
+          this.startX = LEFT_TUNNEL_POINT * cellSize + cellSize/2;
+          this.startY = TUNNEL_ROW * cellSize + cellSize/2;
           this.targetX = cellSize/2;
-          this.targetY = 9 * cellSize + cellSize/2;
+          this.targetY = TUNNEL_ROW * cellSize + cellSize/2;
           this.progress = 0;
           return;
         }
-        else if (this.row === 9 && this.col === -1) {
-          this.col = maze.gridConfig.totalCols;
-          this.targetCol = maze.gridConfig.totalCols - 1;
-          this.startX = maze.gridConfig.totalCols * cellSize + cellSize/2;
-          this.startY = 9 * cellSize + cellSize/2;
+        else if (this.row === TUNNEL_ROW && this.col === LEFT_TUNNEL_POINT) {
+          this.col = RIGHT_TUNNEL_POINT;
+          this.targetCol = RIGHT_TUNNEL_POINT - 1;
+          this.startX = RIGHT_TUNNEL_POINT * cellSize + cellSize/2;
+          this.startY = TUNNEL_ROW * cellSize + cellSize/2;
           this.targetX = this.targetCol * cellSize + cellSize/2;
-          this.targetY = 9 * cellSize + cellSize/2;
+          this.targetY = TUNNEL_ROW * cellSize + cellSize/2;
           this.progress = 0;
           return;
         }

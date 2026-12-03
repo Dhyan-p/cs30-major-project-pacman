@@ -5,6 +5,8 @@
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
+const PACMAN_ROW = 15;
+const PACMAN_COL = 9;
 let maze;
 let pacman;
 
@@ -165,7 +167,7 @@ async function setup() {
   canvas.parent('canvas-container');
   
   // Initialize pacman at spawn
-  pacman = new PacMan(15, 9);
+  pacman = new PacMan(PACMAN_ROW, PACMAN_COL);
   pacman.initialPosition(maze.gridConfig.cellSize);
   window.setInterval(changePacmanFrame, 110);
 }
@@ -218,18 +220,18 @@ function drawLives() {
   let livesImg = pacmanAssets.left;
 
   let size = maze.gridConfig.cellSize;
-  let startX = size/2;
-  let startY = maze.gridConfig.totalRows*size - size/2;
-  let sWidth = size;
-  let sHeight = size;
-  let sx = size; // First frame
+  let dx = size / 2;
+  let dy = maze.gridConfig.totalRows * size - size / 2;
+  let sWidth = livesImg.width / pacmanAssets.numsFrame;
+  let sHeight = livesImg.height;
+  let sx = sWidth; // Second frame
   let sy = 0;
 
   imageMode(CENTER);
   // Draw Sprite for remaining lives
   for (let i = 0; i < pacman.lives; i++) {
-    let changedX = startX + i*size;
-    image(livesImg, changedX, startY, size, size, sx, sy, sWidth, sHeight);
+    let nextX = dx + i * size;
+    image(livesImg, nextX, dy, size, size, sx, sy, sWidth, sHeight);
   }
   pop();
 }
