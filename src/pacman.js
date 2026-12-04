@@ -216,14 +216,14 @@ class PacMan {
     
     // Special check when on Row 9
     if (checkRow === 9) {
-      // When entered from left
-      if (this.col === -1 || this.col === maze.gridConfig.totalCols) {
+      // When entered from left or right
+      if (this.col === LEFT_TUNNEL_POINT || this.col === RIGHT_TUNNEL_POINT) {
         return true;
       }
     }
 
-    // Standard Horizontal Check
-    if (checkCol < -1 || checkCol > maze.gridConfig.totalCols) {
+    // Horizontal Check
+    if (checkCol < LEFT_TUNNEL_POINT || checkCol > RIGHT_TUNNEL_POINT) {
       return false;
     }
 
