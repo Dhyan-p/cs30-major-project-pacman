@@ -169,7 +169,7 @@ async function setup() {
   // Initialize pacman at spawn
   pacman = new PacMan(PACMAN_ROW, PACMAN_COL);
   pacman.initialPosition(maze.gridConfig.cellSize);
-  window.setInterval(changePacmanFrame, 110);
+  window.setInterval(changePacmanFrame, 100);
 }
 
 // Animate frame
@@ -192,6 +192,11 @@ function draw() {
   // Setup Grid
   maze.drawWalls();
   maze.drawPills();
+  
+  // Reload when pills are eaten
+  if (maze.isGridEmpty()) {
+    maze.reloadGrid();
+  }
 
   // Update and draw pacman
   pacman.movePacman(maze);

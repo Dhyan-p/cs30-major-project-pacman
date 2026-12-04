@@ -48,6 +48,7 @@ class MazeGrid {
       [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
       [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
     ];
+    this.currentMatrix = structuredClone(this.matrix);
 
     // Setup Pills
     this.setupPills();
@@ -59,13 +60,13 @@ class MazeGrid {
 
     for (let row = 0; row < this.gridConfig.totalRows; row++) {
       for (let col = 0; col < this.gridConfig.totalCols; col++) {
-        if (this.matrix[row][col] === IDENTIFIERS.PILL) {
+        if (this.currentMatrix[row][col] === IDENTIFIERS.PILL) {
           this.pills.push(new Pill(row, col, "pacpill"));
         }
-        else if (this.matrix[row][col] === IDENTIFIERS.POWERPILL) {
+        else if (this.currentMatrix[row][col] === IDENTIFIERS.POWERPILL) {
           this.pills.push(new Pill(row, col, "powerpill"));
         }
-        else if (this.matrix[row][col] === IDENTIFIERS.CHERRY) {
+        else if (this.currentMatrix[row][col] === IDENTIFIERS.CHERRY) {
           this.pills.push(new Pill(row, col, "cherry"));
         }
       }
@@ -79,6 +80,17 @@ class MazeGrid {
         pill.draw(this.gridConfig.cellSize);
       }
     }
+  }
+
+  // Reload grid once empty
+  reloadGrid() {
+    this.currentMatrix = this.matrix;
+    this.setupPills();
+  }
+
+  // Check if all pills are eaten
+  isGridEmpty() {
+    return this.pills.length === 0;
   }
 
   // Calculate cell size and canvas size

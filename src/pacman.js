@@ -5,6 +5,15 @@ const LEFT_TUNNEL_POINT = -1;
 const RIGHT_TUNNEL_POINT = 19;
 const TUNNEL_ROW = 9;
 
+// Pacman Point const
+const NORMAL_PILL_POINT = 10;
+const POWER_PILL_POINT = 50;
+const CHERRY_POINT = 100;
+
+// Direction arrow const
+const ARROW_OFF_SET = 0.2;
+const ARROW_SCALEING = 1.95;
+
 class PacMan {
   constructor(startRow, startCol) {
     this.row = startRow;
@@ -18,7 +27,7 @@ class PacMan {
     this.targetX = 0;
     this.targetY = 0;
     this.progress = 0; // O at start 1 when reached the target
-    this.pacmanSpeed = 0.08; // How much progress increases per frame
+    this.pacmanSpeed = 0.1; // How much progress increases per frame
     this.isMoving = false;
     this.inTunnel = false; // True if try to move from left to right or right to left at row 9. Teleportation
     this.tunnelEntrance = null; // For ghosts targeting when pacman enters tunnel
@@ -268,14 +277,14 @@ class PacMan {
     let directionArrowImg = pacmanAssets[this.arrowDirection];
 
     // Get grid offsets for the nextDirection
-    let distance = cellSize * 0.2; // get the arrow image center to pacman so the arrow stays near pacman
+    let distance = cellSize * ARROW_OFF_SET; // get the arrow image center to pacman so the arrow stays near pacman
     let offSet = this.getOffSet(this.nextDirection);
     let dx = this.pacmanX + offSet.col * distance;
     let dy = this.pacmanY + offSet.row * distance;
 
     // Scaling arrow size
-    let dWidth = cellSize * 1.95;
-    let dHeight = cellSize * 1.95;
+    let dWidth = cellSize * ARROW_SCALEING;
+    let dHeight = cellSize * ARROW_SCALEING;
 
     imageMode(CENTER);
     image(directionArrowImg, dx, dy, dWidth, dHeight);
@@ -288,17 +297,18 @@ class PacMan {
     for (let pill of maze.pills) {
       if (!pill.isEaten && pill.row === this.row && pill.col === this.col) {
         pill.isEaten = true;
-        maze.matrix[this.row][this.col] = IDENTIFIERS.EMPTY;
+        maze.currentMatrix[this.row][this.col] = IDENTIFIERS.EMPTY;
+        maze.pills.splice(maze.pills.indexOf(pill), 1);
 
         // Increase point based on type
         if (pill.type === "pacpill") {
-          this.score += 10;
+          this.score += NORMAL_PILL_POINT;
         }
         else if (pill.type === "powerpill") {
-          this.score += 50;
+          this.score += POWER_PILL_POINT;
         }
         else if (pill.type === "cherry") {
-          this.score += 100;
+          this.score += CHERRY_POINT;
         }
       }
     }
