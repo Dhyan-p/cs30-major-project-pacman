@@ -49,6 +49,22 @@ class PacMan {
     this.targetY = this.pacmanY;
   }
 
+  // Reset pacman to spawn when reload the grid
+  resetToSpawn(cellSize) {
+    this.row = PACMAN_DEFAULT_ROW;
+    this.col = PACMAN_DEFAULT_COL;
+    this.targetRow = PACMAN_DEFAULT_ROW;
+    this.targetCol = PACMAN_DEFAULT_COL;
+    this.isMoving = false;
+    this.inTunnel = false; 
+    this.tunnelEntrance = null; 
+    this.currentDirection = "left";
+    this.nextDirection = "left";
+    this.arrowDirection = "arrowLeft";
+
+    this.initialPosition(cellSize);
+  }
+
   // Check key input
   keyPressed() {
     // When in transit, in other word while in tunnel disable all keys
@@ -92,7 +108,7 @@ class PacMan {
       this.startY = this.pacmanY;
       this.targetX = this.targetCol * cellSize + cellSize/2;
       this.targetY = this.targetRow * cellSize + cellSize/2;
-      this.progress = 1.0 - this.progress;
+      this.progress = 0;
     }
   }
 
@@ -226,7 +242,7 @@ class PacMan {
     // Special check when on Row 9
     if (checkRow === 9) {
       // When entered from left or right
-      if (this.col === LEFT_TUNNEL_POINT || this.col === RIGHT_TUNNEL_POINT) {
+      if (checkCol === LEFT_TUNNEL_POINT || checkCol === RIGHT_TUNNEL_POINT) {
         return true;
       }
     }
@@ -236,7 +252,7 @@ class PacMan {
       return false;
     }
 
-    return maze.matrix[checkRow][checkCol] !== IDENTIFIERS.WALL;
+    return maze.currentMatrix[checkRow][checkCol] !== IDENTIFIERS.WALL;
   }
 
   // Draw Pac-Man

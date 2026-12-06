@@ -5,8 +5,8 @@
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
-const PACMAN_ROW = 15;
-const PACMAN_COL = 9;
+const PACMAN_DEFAULT_ROW = 15;
+const PACMAN_DEFAULT_COL = 9;
 let maze;
 let pacman;
 
@@ -167,7 +167,7 @@ async function setup() {
   canvas.parent('canvas-container');
   
   // Initialize pacman at spawn
-  pacman = new PacMan(PACMAN_ROW, PACMAN_COL);
+  pacman = new PacMan(PACMAN_DEFAULT_ROW, PACMAN_DEFAULT_COL);
   pacman.initialPosition(maze.gridConfig.cellSize);
   window.setInterval(changePacmanFrame, 100);
 }
@@ -196,6 +196,7 @@ function draw() {
   // Reload when pills are eaten
   if (maze.isGridEmpty()) {
     maze.reloadGrid();
+    pacman.resetToSpawn(maze.gridConfig.cellSize);
   }
 
   // Update and draw pacman

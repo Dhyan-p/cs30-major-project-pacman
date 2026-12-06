@@ -84,7 +84,7 @@ class MazeGrid {
 
   // Reload grid once empty
   reloadGrid() {
-    this.currentMatrix = this.matrix;
+    this.currentMatrix = structuredClone(this.matrix);
     this.setupPills();
   }
 
@@ -113,7 +113,7 @@ class MazeGrid {
 
     for (let row = 0; row < this.gridConfig.totalRows; row++) {
       for (let col = 0; col < this.gridConfig.totalCols; col++) {
-        if (this.matrix[row][col] === IDENTIFIERS.WALL) {
+        if (this.currentMatrix[row][col] === IDENTIFIERS.WALL) {
           let x = col * this.gridConfig.cellSize;
           let y = row * this.gridConfig.cellSize;
           square(x, y, this.gridConfig.cellSize);
