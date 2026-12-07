@@ -1,17 +1,24 @@
-// Project Title
-// Your Name
+// Pac-Man
+// Dhyan Patel
 // Date
 //
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
+// Default row and col of characters
 const PACMAN_DEFAULT_ROW = 15;
 const PACMAN_DEFAULT_COL = 9;
+const BLINKY_DEFAULT_ROW = 8;
+const BLINKY_DEFAULT_COL = 9;
+const PINKY_DEFAULT_ROW = 9;
+const PINKY_DEFAULT_COL = 9;
+
+
 let maze;
 let pacman;
 
 // Character Assets Objects
-// For all the assets keep this in mind: when you see numsFrame it is the base number of images in a spike sheet and when you see something added to numsFrame that refers to the specific image for example; numsFrameDeathNError in pacmanAssets refer to death and error image frames not the other images and the numsFrame in pacmanAssets refer to all other image that has been left.
+// For all the assets keep this in mind: when you see numsFrame it is the base number of images in a sprite sheet and when you see something added to numsFrame that refers to the specific image for example; numsFrameDeathNError in pacmanAssets refer to death and error image frames not the other images and the numsFrame in pacmanAssets refer to all other image that has been not specified.
 // Pickups Assets
 let pickups = {
   cherry: null,

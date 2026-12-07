@@ -178,7 +178,7 @@ class PacMan {
         // When completely off screen teleport to other side
         if (this.row === TUNNEL_ROW && this.col === RIGHT_TUNNEL_POINT) {
           this.col = LEFT_TUNNEL_POINT;
-          this.targetCol = LEFT_TUNNEL_POINT + 1;
+          this.targetCol = LEFT_TUNNEL_POINT + 1; // Set it to Col 0
           this.startX = LEFT_TUNNEL_POINT * cellSize + cellSize/2;
           this.startY = TUNNEL_ROW * cellSize + cellSize/2;
           this.targetX = cellSize/2;
@@ -188,7 +188,7 @@ class PacMan {
         }
         else if (this.row === TUNNEL_ROW && this.col === LEFT_TUNNEL_POINT) {
           this.col = RIGHT_TUNNEL_POINT;
-          this.targetCol = RIGHT_TUNNEL_POINT - 1;
+          this.targetCol = RIGHT_TUNNEL_POINT - 1; // Set it to col 18
           this.startX = RIGHT_TUNNEL_POINT * cellSize + cellSize/2;
           this.startY = TUNNEL_ROW * cellSize + cellSize/2;
           this.targetX = this.targetCol * cellSize + cellSize/2;
@@ -203,7 +203,7 @@ class PacMan {
         this.progress = 0;
         this.isMoving = false;
 
-        // Enable all key
+        // Enable all key when inside a grid
         if (this.inTunnel && (this.col === 0 || this.col === maze.gridConfig.totalCols - 1)) {
           this.inTunnel = false;
           this.tunnelEntrance = null;
