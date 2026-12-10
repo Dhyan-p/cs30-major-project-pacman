@@ -260,12 +260,12 @@ class PacMan {
     push();
     let pacmanImg = pacmanAssets[this.currentDirection];
 
-    // Common variables that does not change for image
+    // Image variables
     let dx = this.pacmanX;
     let dy = this.pacmanY;
     let size = cellSize;
 
-    // Start position, width, and height
+    // Sprite frame start position, width, and height
     let sWidth = pacmanImg.width / pacmanAssets.numsFrame;
     let sHeight = pacmanImg.height;
     let sy = 0;

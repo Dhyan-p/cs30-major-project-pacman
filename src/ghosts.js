@@ -1,5 +1,8 @@
 // Source code for Ghosts
 
+// Ghost frame const
+const GHOST_FRAMES = 2;
+
 // Parent class
 class Ghost {
   constructor(startRow, startCol, ghostType) {
@@ -23,26 +26,72 @@ class Ghost {
     this.isDead = false; // When eaten by Pacman
   }
 
+  // Set initial pixel X and Y coordinates based on starting grid tile
+  initialPosition(cellSize) {
+    this.ghostX = this.col * cellSize + cellSize / 2;
+    this.ghostY = this.row * cellSize + cellSize / 2;
+    this.startX = this.ghostX;
+    this.startY = this.ghostY;
+    this.targetX = this.ghostX;
+    this. targetY = this.ghostY;
+  }
+
   // Display image depending on their row and col and the ghost type
-  displayGhost() {
+  drawGhost(cellSize) {
     push();
-    // Determine the image
-    let ghostImg = null;
+
+    // Determine assets object based on ghost type
+    let assetsObject = null;
     if (this.ghostType === "blinky") {
-      ghostImg = blinkyAssets[this.currentDirection];
+      assetsObject = blinkyAssets;
     }
     else if (this.ghostType === "pinky") {
-      ghostImg = pinkyAssets[this.currentDirection];
+      assetsObject = pinkyAssets;
+    }
+
+    // Display image
+    if (assetsObject !== null) {
+      let ghostImg = assetsObject[this.currentDirection];
+      if (ghostImg !== null && ghostImg !== undefined) {
+        // Image variables
+        let dx = this.ghostX;
+        let dy = this.ghostY;
+        let size = cellSize;
+
+        // Sprite frame start position, width, and height
+        let sWidth = ghostImg.width / assetsObject.numsFrame;
+        let sHeight = ghostImg.height;
+        let sy = 0; // Top left cornor of the frame
+        let sx = (this.currentFrame - 1) * sWidth;;
+
+        imageMode(CENTER);
+        image(ghostImg, dx, dy, size, size, sx, sy, sWidth, sHeight);
+      }
     }
     pop();
+  }
+
+  // Animate frmae
+  animateFrame() {
+    if (this.currentFrame < GHOST_FRAMES) {
+      this.currentFrame ++;
+    }
+    else {
+      this.currentFrame = 1; // 1st frame or frame 0 or reset frame;
+    }
   }
 }
 
 // Child class of Ghost: Blinky
 class Blinky extends Ghost {
-  constructor(blinkyRow, blinkyCol) {
-    this.row = blinkyRow;
-    this.col = blinkyCol;
-    super(this.row, this.col, "blinky");
+  constructor() {
+    super(BLINKY_DEFAULT_ROW, BLINKY_DEFAULT_COL, "blinky");
+  }
+}
+
+// Child class of Ghost: Pinky
+class Pinky extends Ghost {
+  constructor() {
+    super(PINKY_DEFAULT_ROW, PINKY_DEFAULT_COL, "pinky");
   }
 }

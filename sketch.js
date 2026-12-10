@@ -13,9 +13,13 @@ const BLINKY_DEFAULT_COL = 9;
 const PINKY_DEFAULT_ROW = 9;
 const PINKY_DEFAULT_COL = 9;
 
-
+// Maze setup
 let maze;
+
+// Characters
 let pacman;
+let blinky;
+let pinky;
 
 // Character Assets Objects
 // For all the assets keep this in mind: when you see numsFrame it is the base number of images in a sprite sheet and when you see something added to numsFrame that refers to the specific image for example; numsFrameDeathNError in pacmanAssets refer to death and error image frames not the other images and the numsFrame in pacmanAssets refer to all other image that has been not specified.
@@ -176,21 +180,32 @@ async function setup() {
   // Initialize pacman at spawn
   pacman = new PacMan(PACMAN_DEFAULT_ROW, PACMAN_DEFAULT_COL);
   pacman.initialPosition(maze.gridConfig.cellSize);
+
+  // Initialize ghosts
+  blinky = new Blinky();
+  blinky.initialPosition(maze.gridConfig.cellSize);
+  pinky = new Pinky();
+  pinky.initialPosition(maze.gridConfig.cellSize);
+
+  // Pacman frame interval
   window.setInterval(changePacmanFrame, 100);
+  window.setInterval(changeGhostFrame, 150);
 }
 
-// Animate frame
+// Animate pacman frame
 function changePacmanFrame() {
-  if (pacman) {
-    pacman.animateFrame();
-  }
+  pacman.animateFrame();
+}
+
+// Animate ghost frame
+function changeGhostFrame() {
+  blinky.animateFrame();
+  pinky.animateFrame();
 }
 
 // Call key press
 function keyPressed() {
-  if (pacman) {
-    pacman.keyPressed();
-  }
+  pacman.keyPressed();
 }
 
 function draw() {
@@ -211,6 +226,10 @@ function draw() {
   pacman.checkPillCollision(maze);
   pacman.drawPacman(maze.gridConfig.cellSize);
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
+
+  // Update and draw ghosts
+  blinky.drawGhost(maze.gridConfig.cellSize);
+  pinky.drawGhost(maze.gridConfig.cellSize);
 
   // Draw HUD
   drawScore();
