@@ -1,15 +1,29 @@
 // Source code for Ghosts
 
-// Ghost frame const
-const GHOST_FRAMES = 2;
+const GHOST_FRAMES = 2; // Ghost frame const
+const LARGEST_DISTANCE = Infinity; // Largest possible distance
+const SCATTER_DURATION = 8500; // Head start of 8.5 seconds
+
+// Coordinates of all 4 maze corners
+const MAZE_CORNERS = [
+  {row: 1, col: 1}, // Top-left
+  {row: 1, col: 18}, // Top-right
+  {row: 20, col: 19}, // Bottom-right
+  {row: 20, col: 1}, // Bottom-left
+];
+
+// Current availables cornors
+let availableCorners = structuredClone(MAZE_CORNERS);
 
 // Parent class
 class Ghost {
   constructor(startRow, startCol, ghostType) {
     this.row = startRow;
     this.col = startCol;
-    this.targetRow = startRow;
+    this.targetRow = startRow; // Ultimate target
     this.targetCol = startCol;
+    this.pathTargetRow = startRow; // Next tile to step into
+    this.pathTargetCol = startCol;
     this.ghostX = 0;
     this.ghostY = 0;
     this.startX = 0;
@@ -24,6 +38,24 @@ class Ghost {
     this.currentFrame = 1;
     this.isScared = false; // When pacman eats power pills
     this.isDead = false; // When eaten by Pacman
+
+    // Assign random corner when supper is called
+    this.assignRandomCorner();
+  }
+
+  // Assign random corner
+  assignRandomCorner() {
+    if (availableCorners.length > 0) {
+      let randomIndex = floor(random(availableCorners.length));
+
+      // Remove once assigned
+      let choosenCorner = availableCorners[randomIndex];
+      availableCorners.splice(randomIndex, 1);
+
+      // Assign the corner as target
+      this.targetRow = choosenCorner.row;
+      this.targetCol = choosenCorner.col;
+    }
   }
 
   // Set initial pixel X and Y coordinates based on starting grid tile
@@ -79,6 +111,97 @@ class Ghost {
     else {
       this.currentFrame = 1; // 1st frame or frame 0 or reset frame;
     }
+  }
+
+  // Move ghost tile-by-tile towards target row and col
+  moveGhost(maze) {
+    let cellSize = maze.gridConfig.cellSize;
+
+    // Pick next tile if not moving
+    if (!this.isMoving) {
+      // Calculate distance for all possible moves
+      let TempUpDistance = this.getDirectionDistance(this.row - 1, this.col, "down", maze);
+      let TempDownDistance = this.getDirectionDistance(this.row + 1, this.col, "up", maze);
+      let TempLeftDistance = this.getDirectionDistance(this.row, this.col - 1, "right", maze);
+      let TempRightDistance = this.getDirectionDistance(this.row, this.col + 1, "left", maze);
+
+      let shortestDistance = LARGEST_DISTANCE; // Large starting distance
+      let bestDirection = null;
+
+      // Compare each distance to find the shortest
+      if (TempUpDistance < shortestDistance) {
+        shortestDistance = TempUpDistance;
+        bestDirection = "up";
+      }
+      if (TempDownDistance < shortestDistance) {
+        shortestDistance = TempDownDistance;
+        bestDirection = "down";
+      }
+      if (TempLeftDistance < shortestDistance) {
+        shortestDistance = TempLeftDistance;
+        bestDirection = "left";
+      }
+      if (TempRightDistance < shortestDistance) {
+        shortestDistance = TempRightDistance;
+        bestDirection = "right";
+      }
+
+      // Set target tile based on bestDirection
+      this.currentDirection = bestDirection;
+      this.startX = this.ghostX;
+      this.startY = this.ghostY;
+
+      if (bestDirection === "up") {
+        this.pathTargetRow = this.row - 1;
+        this.pathTargetCol = this.col;
+      }
+      if (bestDirection === "down") {
+        this.pathTargetRow = this.row + 1;
+        this.pathTargetCol = this.col;
+      }
+      if (bestDirection === "left") {
+        this.pathTargetRow = this.row;
+        this.pathTargetCol = this.col - 1;
+      }
+      if (bestDirection === "right") {
+        this.pathTargetRow = this.row;
+        this.pathTargetCol = this.col + 1;
+      }
+
+      this.targetX = (this.pathTargetCol * cellSize) + cellSize/2;
+      this.targetY = (this.pathTargetRow * cellSize) + cellSize/2;
+      this.progress = 0;
+      this.isMoving = true;
+    }
+
+    // Smooth lerp moment for ghost
+    if (this.isMoving) {
+      this.progress += this.ghostSpeed;
+
+      if (this.progress >= 1.0) {
+        this.progress = 1.0;
+        this.ghostX = this.targetX;
+        this.ghostY = this.targetY;
+        this.row = this.pathTargetRow;
+        this.col = this.pathTargetCol;
+        this.isMoving = false;
+      }
+      else {
+        this.ghostX = lerp(this.startX, this.targetX, this.progress);
+        this.ghostY = lerp(this.startY, this.targetY, this.progress);
+      }
+    }
+  }
+
+  // Helper function to check if a direction is valid and calculate distance to target
+  getDirectionDistance(nextRow, nextCol, oppositeDirection, maze) {
+    // Check if neighbour tile is not a wall and is not a 180 degree turn
+    if (maze.currentMatrix[nextRow][nextCol] !== IDENTIFIERS.WALL && this.currentDirection !== oppositeDirection) {
+      return dist(nextCol, nextRow, this.targetCol, this.targetRow);
+    }
+    
+    // Return large distance if move is invalid
+    return LARGEST_DISTANCE;
   }
 }
 

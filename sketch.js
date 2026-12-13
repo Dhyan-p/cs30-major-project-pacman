@@ -184,6 +184,8 @@ async function setup() {
   // Initialize ghosts
   blinky = new Blinky();
   blinky.initialPosition(maze.gridConfig.cellSize);
+  // Temperory
+  blinky.startTime = millis();
   pinky = new Pinky();
   pinky.initialPosition(maze.gridConfig.cellSize);
 
@@ -227,8 +229,12 @@ function draw() {
   pacman.drawPacman(maze.gridConfig.cellSize);
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
 
-  // Update and draw ghosts
+  // Update and draw blinky
+  blinky.moveGhost(maze);
   blinky.drawGhost(maze.gridConfig.cellSize);
+
+  // Update and draw pinky
+  pinky.moveGhost(maze);
   pinky.drawGhost(maze.gridConfig.cellSize);
 
   // Draw HUD
