@@ -12,6 +12,10 @@ const MAZE_CORNERS = [
   {row: 20, col: 1}, // Bottom-left
 ];
 
+// Cage const
+const CAGE_EXIT_ROW = 8;
+const CAGE_EXIT_COL = 9;
+
 // Current availables cornors
 let availableCorners = structuredClone(MAZE_CORNERS);
 
@@ -38,6 +42,7 @@ class Ghost {
     this.currentFrame = 1;
     this.isScared = false; // When pacman eats power pills
     this.isDead = false; // When eaten by Pacman
+    this.hasReachedCorner = false;
 
     // Assign random corner when supper is called
     this.assignRandomCorner();
@@ -168,8 +173,8 @@ class Ghost {
         this.pathTargetCol = this.col + 1;
       }
 
-      this.targetX = (this.pathTargetCol * cellSize) + cellSize/2;
-      this.targetY = (this.pathTargetRow * cellSize) + cellSize/2;
+      this.targetX = this.pathTargetCol * cellSize + cellSize/2;
+      this.targetY = this.pathTargetRow * cellSize + cellSize/2;
       this.progress = 0;
       this.isMoving = true;
     }
@@ -178,6 +183,9 @@ class Ghost {
     if (this.isMoving) {
       this.progress += this.ghostSpeed;
 
+      if (this.targetRow === this.row && this.targetCol === this.col) {
+        this.hasReachedCorner = true;
+      }
       if (this.progress >= 1.0) {
         this.progress = 1.0;
         this.ghostX = this.targetX;

@@ -229,17 +229,31 @@ function draw() {
   pacman.drawPacman(maze.gridConfig.cellSize);
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
 
-  // Update and draw blinky
+  // Update and Draw blinky
   blinky.moveGhost(maze);
   blinky.drawGhost(maze.gridConfig.cellSize);
 
-  // Update and draw pinky
-  pinky.moveGhost(maze);
+  // Draw pinky and move when blink reached corner
+  if (blinky.hasReachedCorner) {
+    pinky.moveGhost(maze);
+  }
   pinky.drawGhost(maze.gridConfig.cellSize);
 
+  drawCageGate();
   // Draw HUD
   drawScore();
   drawLives();
+}
+
+// Draw cage gate where ghost can come out but can't go in
+function drawCageGate() {
+  let x1 = maze.gridConfig.cellSize * CAGE_EXIT_ROW;
+  let y1 = maze.gridConfig.cellSize * CAGE_EXIT_COL + maze.gridConfig.cellSize;
+  let x2 = maze.gridConfig.cellSize * CAGE_EXIT_ROW + maze.gridConfig.cellSize;
+  let y2 = maze.gridConfig.cellSize * CAGE_EXIT_COL + maze.gridConfig.cellSize;
+  // Draw line
+  stroke("pink");
+  line(x1, y1, x2, y2);
 }
 
 // Draw score above the grid on top left
