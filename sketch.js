@@ -230,7 +230,7 @@ function draw() {
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
 
   // Update and Draw blinky
-  blinky.updateTarget(pacman);
+  blinky.updateTarget();
   blinky.moveGhost(maze);
   blinky.drawGhost(maze.gridConfig.cellSize);
 

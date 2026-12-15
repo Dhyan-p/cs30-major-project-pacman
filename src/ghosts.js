@@ -52,23 +52,25 @@ class Ghost {
 
       // Remove once assigned
       let choosenCorner = availableCorners[randomIndex];
-      availableCorners.splice(randomIndex, 1);
-
+      
       // Assign the corner as target
       this.targetRow = choosenCorner.row;
       this.targetCol = choosenCorner.col;
+      
+      availableCorners.splice(randomIndex, 1);
     }
   }
 
   // Update target when reached the corner and the time is pass SCATTER_DURATION
-  updateTarget(pacman) {
+  updateTarget() {
     // Go to house exit row and col
     if (!this.hasEscapedHouse) {
       this.targetRow = HOUSE_EXIT_ROW;
       this.targetCol = HOUSE_EXIT_COL;
       
-      if (this.row === HOUSE_EXIT_ROW && this.col === HOUSE_EXIT_COL) {
+      if (this.row === this.targetRow && this.col === this.targetCol) {
         this.hasEscapedHouse = true;
+        this.assignRandomCorner();
       }
       return true; // Still escaping
     }
@@ -214,6 +216,9 @@ class Ghost {
   getDirectionDistance(nextRow, nextCol, oppositeDirection, maze) {
     // Check if neighbour tile is not a wall and is not a 180 degree turn
     if (maze.currentMatrix[nextRow][nextCol] !== IDENTIFIERS.WALL && this.currentDirection !== oppositeDirection) {
+      if (this.row === HOUSE_EXIT_ROW && this.col === HOUSE_EXIT_COL && oppositeDirection === "up") {
+        return LARGEST_DISTANCE;
+      }
       return dist(nextCol, nextRow, this.targetCol, this.targetRow);
     }
     
@@ -231,7 +236,7 @@ class Blinky extends Ghost {
   // Blinky specific targating
   updateTarget(pacman) {
     // Exit house first if still inside
-    if (super.updateTarget(pacman)) {
+    if (super.updateTarget()) {
       return;
     }
 
