@@ -1,8 +1,11 @@
 // Source code for Ghosts
 
+// All const
 const GHOST_FRAMES = 2; // Ghost frame const
 const LARGEST_DISTANCE = Infinity; // Largest possible distance
 const SCATTER_DURATION = 8500; // Head start of 8.5 seconds
+const HOUSE_EXIT_ROW = 8;
+const HOUSE_EXIT_COL = 10;
 
 // Coordinates of all 4 maze corners
 const MAZE_CORNERS = [
@@ -11,10 +14,6 @@ const MAZE_CORNERS = [
   {row: 20, col: 19}, // Bottom-right
   {row: 20, col: 1}, // Bottom-left
 ];
-
-// Cage const
-const CAGE_EXIT_ROW = 8;
-const CAGE_EXIT_COL = 9;
 
 // Current availables cornors
 let availableCorners = structuredClone(MAZE_CORNERS);
@@ -43,9 +42,7 @@ class Ghost {
     this.isScared = false; // When pacman eats power pills
     this.isDead = false; // When eaten by Pacman
     this.hasReachedCorner = false;
-
-    // Assign random corner when supper is called
-    this.assignRandomCorner();
+    this.hasEscapedHouse = false;
   }
 
   // Assign random corner
@@ -61,6 +58,21 @@ class Ghost {
       this.targetRow = choosenCorner.row;
       this.targetCol = choosenCorner.col;
     }
+  }
+
+  // Update target when reached the corner and the time is pass SCATTER_DURATION
+  updateTarget(pacman) {
+    // Go to house exit row and col
+    if (!this.hasEscapedHouse) {
+      this.targetRow = HOUSE_EXIT_ROW;
+      this.targetCol = HOUSE_EXIT_COL;
+      
+      if (this.row === HOUSE_EXIT_ROW && this.col === HOUSE_EXIT_COL) {
+        this.hasEscapedHouse = true;
+      }
+      return true; // Still escaping
+    }
+    return false; // Cage escaped, now move to ghost specific targiting
   }
 
   // Set initial pixel X and Y coordinates based on starting grid tile
@@ -183,9 +195,6 @@ class Ghost {
     if (this.isMoving) {
       this.progress += this.ghostSpeed;
 
-      if (this.targetRow === this.row && this.targetCol === this.col) {
-        this.hasReachedCorner = true;
-      }
       if (this.progress >= 1.0) {
         this.progress = 1.0;
         this.ghostX = this.targetX;
@@ -217,6 +226,25 @@ class Ghost {
 class Blinky extends Ghost {
   constructor() {
     super(BLINKY_DEFAULT_ROW, BLINKY_DEFAULT_COL, "blinky");
+  }
+
+  // Blinky specific targating
+  updateTarget(pacman) {
+    // Exit house first if still inside
+    if (super.updateTarget(pacman)) {
+      return;
+    }
+
+    // Check if blinky reached the assigned corner
+    if (!this.hasReachedCorner && this.row === this.targetRow && this.col === this.targetCol) {
+      this.hasReachedCorner = true;
+    }
+
+    // Switch to targeting pacman once reached the target and scatter time is ended
+    if (this.hasReachedCorner && millis() >= SCATTER_DURATION) {
+      this.targetRow = pacman.row;
+      this.targetCol = pacman.col;
+    }
   }
 }
 
