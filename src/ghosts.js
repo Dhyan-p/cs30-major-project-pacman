@@ -5,11 +5,13 @@ const GHOST_FRAMES = 2; // Ghost frame const
 
 // Initial scattering const
 const LARGEST_DISTANCE = Infinity; // Largest possible distance
-const SCATTER_DURATION = 8000; // Head start of 8.0 seconds
+const SCATTER_DURATION = 7000; // Head start of 7.0 seconds
 
-// House exit const
+// House const
 const HOUSE_EXIT_ROW = 7;
 const HOUSE_EXIT_COL = 9;
+const HOUSE_ENTERANCE_ROW = 8;
+const HOUSE_ENTERANCE_COL = 9;
 
 // Tunnel row and boundary thresholds for ghosts
 const LEFT_TUNNEL_BOUND = 2; // Col 0, 1, 2 fall inside tunnel bound
@@ -42,7 +44,7 @@ class Ghost {
     this.targetX = 0;
     this.targetY = 0;
     this.progress = 0;
-    this.ghostSpeed = 0.08;
+    this.ghostSpeed = 0.09;
     this.isMoving = false;
     this.currentDirection = "up";
     this.ghostType = ghostType; // Ghost name
@@ -244,8 +246,9 @@ class Ghost {
   getDirectionDistance(nextRow, nextCol, oppositeDirection, maze) {
     // Check if neighbour tile is not a wall and is not a 180 degree turn
     if (maze.currentMatrix[nextRow][nextCol] !== IDENTIFIERS.WALL && this.currentDirection !== oppositeDirection) {
-      if (this.row === HOUSE_EXIT_ROW && this.col === HOUSE_EXIT_COL && oppositeDirection === "up") {
-        return LARGEST_DISTANCE;
+      // Don't let ghost enter house once they exit
+      if (nextRow === HOUSE_ENTERANCE_ROW && nextCol === HOUSE_ENTERANCE_COL && oppositeDirection === "up" && this.hasEscapedHouse) {
+        return Infinity;
       }
       return dist(nextCol, nextRow, this.targetCol, this.targetRow);
     }
