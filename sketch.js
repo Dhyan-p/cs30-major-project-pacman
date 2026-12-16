@@ -13,6 +13,12 @@ const BLINKY_DEFAULT_COL = 9;
 const PINKY_DEFAULT_ROW = 9;
 const PINKY_DEFAULT_COL = 9;
 
+// Offset for drawing ghosts house gate
+const HOUSE_GATE_OFF_SET = 1;
+
+// Common tunnel row for pacman and ghosts
+const TUNNEL_ROW = 9;
+
 // Maze setup
 let maze;
 
@@ -230,7 +236,7 @@ function draw() {
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
 
   // Update and Draw blinky
-  blinky.updateTarget();
+  blinky.updateTarget(pacman);
   blinky.moveGhost(maze);
   blinky.drawGhost(maze.gridConfig.cellSize);
 
@@ -251,10 +257,10 @@ function draw() {
 
 // Draw house gate where ghost can get out but can't go in
 function drawHouseGate() {
-  let x1 = maze.gridConfig.cellSize * HOUSE_EXIT_COL - maze.gridConfig.cellSize;
-  let y1 = maze.gridConfig.cellSize * HOUSE_EXIT_ROW;
-  let x2 = maze.gridConfig.cellSize * HOUSE_EXIT_COL;
-  let y2 = maze.gridConfig.cellSize * HOUSE_EXIT_ROW;
+  let x1 = maze.gridConfig.cellSize * HOUSE_EXIT_COL;
+  let y1 = maze.gridConfig.cellSize * (HOUSE_EXIT_ROW + HOUSE_GATE_OFF_SET);
+  let x2 = maze.gridConfig.cellSize * (HOUSE_EXIT_COL + HOUSE_GATE_OFF_SET);
+  let y2 = maze.gridConfig.cellSize * (HOUSE_EXIT_ROW + HOUSE_GATE_OFF_SET);
   // Draw line
   stroke("pink");
   line(x1, y1, x2, y2);

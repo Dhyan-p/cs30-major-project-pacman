@@ -1,18 +1,26 @@
 // Source code for Ghosts
 
-// All const
+// Ghosts frames
 const GHOST_FRAMES = 2; // Ghost frame const
+
+// Initial scattering const
 const LARGEST_DISTANCE = Infinity; // Largest possible distance
-const SCATTER_DURATION = 8500; // Head start of 8.5 seconds
-const HOUSE_EXIT_ROW = 8;
-const HOUSE_EXIT_COL = 10;
+const SCATTER_DURATION = 8000; // Head start of 8.0 seconds
+
+// House exit const
+const HOUSE_EXIT_ROW = 7;
+const HOUSE_EXIT_COL = 9;
+
+// Tunnel row and boundary thresholds for ghosts
+const LEFT_TUNNEL_BOUND = 2; // Col 0, 1, 2 fall inside tunnel bound
+const RIGHT_TUNNEL_BOUND = 16; // Col 16, 17, 18 fall inside tunnel bound
 
 // Coordinates of all 4 maze corners
 const MAZE_CORNERS = [
   {row: 1, col: 1}, // Top-left
-  {row: 1, col: 18}, // Top-right
-  {row: 20, col: 19}, // Bottom-right
-  {row: 20, col: 1}, // Bottom-left
+  {row: 1, col: 17}, // Top-right
+  {row: 19, col: 17}, // Bottom-right
+  {row: 19, col: 1}, // Bottom-left
 ];
 
 // Current availables cornors
@@ -68,13 +76,13 @@ class Ghost {
       this.targetRow = HOUSE_EXIT_ROW;
       this.targetCol = HOUSE_EXIT_COL;
       
-      if (this.row === this.targetRow && this.col === this.targetCol) {
+      if (this.row === HOUSE_EXIT_ROW && this.col === HOUSE_EXIT_COL) {
         this.hasEscapedHouse = true;
-        this.assignRandomCorner();
+        this.assignRandomCorner(); // Pick a random corner after exiting the house
       }
       return true; // Still escaping
     }
-    return false; // Cage escaped, now move to ghost specific targiting
+    return false; // House escaped, now move to ghost specific targiting
   }
 
   // Set initial pixel X and Y coordinates based on starting grid tile
@@ -138,62 +146,82 @@ class Ghost {
 
     // Pick next tile if not moving
     if (!this.isMoving) {
-      // Calculate distance for all possible moves
-      let TempUpDistance = this.getDirectionDistance(this.row - 1, this.col, "down", maze);
-      let TempDownDistance = this.getDirectionDistance(this.row + 1, this.col, "up", maze);
-      let TempLeftDistance = this.getDirectionDistance(this.row, this.col - 1, "right", maze);
-      let TempRightDistance = this.getDirectionDistance(this.row, this.col + 1, "left", maze);
+      // While in tunneling
+      if (this.row === TUNNEL_ROW && (this.col <= LEFT_TUNNEL_BOUND || this.col >= RIGHT_TUNNEL_BOUND)) {
+        // Keep moving in the current horizontal direction without distance calculation
+        if (this.currentDirection === "left") {
+          this.pathTargetRow = this.row;
+          this.pathTargetCol = this.col--;
+        }
+        else if (this.currentDirection === "right") {
+          this.pathTargetRow = this.row;
+          this.pathTargetCol = this.col++;
+        }
 
-      let shortestDistance = LARGEST_DISTANCE; // Large starting distance
-      let bestDirection = null;
+        // Calculate x and y positions
+        this.startX = this.ghostX;
+        this.startY = this.ghostY;
+      }
+      // When not in tunneling
+      else {
+        // Calculate distance for all possible moves
+        let TempUpDistance = this.getDirectionDistance(this.row - 1, this.col, "down", maze);
+        let TempDownDistance = this.getDirectionDistance(this.row + 1, this.col, "up", maze);
+        let TempLeftDistance = this.getDirectionDistance(this.row, this.col - 1, "right", maze);
+        let TempRightDistance = this.getDirectionDistance(this.row, this.col + 1, "left", maze);
+  
+        let shortestDistance = LARGEST_DISTANCE; // Large starting distance
+        let bestDirection = null;
+  
+        // Compare each distance to find the shortest
+        if (TempUpDistance < shortestDistance) {
+          shortestDistance = TempUpDistance;
+          bestDirection = "up";
+        }
+        if (TempDownDistance < shortestDistance) {
+          shortestDistance = TempDownDistance;
+          bestDirection = "down";
+        }
+        if (TempLeftDistance < shortestDistance) {
+          shortestDistance = TempLeftDistance;
+          bestDirection = "left";
+        }
+        if (TempRightDistance < shortestDistance) {
+          shortestDistance = TempRightDistance;
+          bestDirection = "right";
+        }
+  
+        // Set target tile based on bestDirection
+        this.currentDirection = bestDirection;
+        this.startX = this.ghostX;
+        this.startY = this.ghostY;
+  
+        if (bestDirection === "up") {
+          this.pathTargetRow = this.row - 1;
+          this.pathTargetCol = this.col;
+        }
+        if (bestDirection === "down") {
+          this.pathTargetRow = this.row + 1;
+          this.pathTargetCol = this.col;
+        }
+        if (bestDirection === "left") {
+          this.pathTargetRow = this.row;
+          this.pathTargetCol = this.col - 1;
+        }
+        if (bestDirection === "right") {
+          this.pathTargetRow = this.row;
+          this.pathTargetCol = this.col + 1;
+        }
+      }
 
-      // Compare each distance to find the shortest
-      if (TempUpDistance < shortestDistance) {
-        shortestDistance = TempUpDistance;
-        bestDirection = "up";
-      }
-      if (TempDownDistance < shortestDistance) {
-        shortestDistance = TempDownDistance;
-        bestDirection = "down";
-      }
-      if (TempLeftDistance < shortestDistance) {
-        shortestDistance = TempLeftDistance;
-        bestDirection = "left";
-      }
-      if (TempRightDistance < shortestDistance) {
-        shortestDistance = TempRightDistance;
-        bestDirection = "right";
-      }
-
-      // Set target tile based on bestDirection
-      this.currentDirection = bestDirection;
-      this.startX = this.ghostX;
-      this.startY = this.ghostY;
-
-      if (bestDirection === "up") {
-        this.pathTargetRow = this.row - 1;
-        this.pathTargetCol = this.col;
-      }
-      if (bestDirection === "down") {
-        this.pathTargetRow = this.row + 1;
-        this.pathTargetCol = this.col;
-      }
-      if (bestDirection === "left") {
-        this.pathTargetRow = this.row;
-        this.pathTargetCol = this.col - 1;
-      }
-      if (bestDirection === "right") {
-        this.pathTargetRow = this.row;
-        this.pathTargetCol = this.col + 1;
-      }
-
+      // Common x and y calcualtions
       this.targetX = this.pathTargetCol * cellSize + cellSize/2;
       this.targetY = this.pathTargetRow * cellSize + cellSize/2;
       this.progress = 0;
       this.isMoving = true;
     }
 
-    // Smooth lerp moment for ghost
+    // Smooth lerp moment and teleportation for ghost
     if (this.isMoving) {
       this.progress += this.ghostSpeed;
 

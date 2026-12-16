@@ -3,7 +3,6 @@
 // Tunnel const off screen and tunnel row
 const LEFT_TUNNEL_POINT = -1;
 const RIGHT_TUNNEL_POINT = 19;
-const TUNNEL_ROW = 9;
 
 // Pacman Point const
 const NORMAL_PILL_POINT = 10;
@@ -249,6 +248,12 @@ class PacMan {
 
     // Horizontal Check
     if (checkCol < LEFT_TUNNEL_POINT || checkCol > RIGHT_TUNNEL_POINT) {
+      return false;
+    }
+
+    // Block pacman from entering ghosts house
+    let houseRowOffSet = 1;
+    if (checkRow === HOUSE_EXIT_ROW + houseRowOffSet && checkCol === HOUSE_EXIT_COL) {
       return false;
     }
 
