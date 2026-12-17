@@ -13,10 +13,6 @@ const HOUSE_EXIT_COL = 9;
 const HOUSE_ENTERANCE_ROW = 8;
 const HOUSE_ENTERANCE_COL = 9;
 
-// Tunnel row and boundary thresholds for ghosts
-const LEFT_TUNNEL_BOUND = 2; // Col 0, 1, 2 fall inside tunnel bound
-const RIGHT_TUNNEL_BOUND = 16; // Col 16, 17, 18 fall inside tunnel bound
-
 // Coordinates of all 4 maze corners
 const MAZE_CORNERS = [
   {row: 1, col: 1}, // Top-left
@@ -153,16 +149,12 @@ class Ghost {
         // Keep moving in the current horizontal direction without distance calculation
         if (this.currentDirection === "left") {
           this.pathTargetRow = this.row;
-          this.pathTargetCol = this.col--;
+          this.pathTargetCol = this.col - 1;
         }
         else if (this.currentDirection === "right") {
           this.pathTargetRow = this.row;
-          this.pathTargetCol = this.col++;
+          this.pathTargetCol = this.col + 1;
         }
-
-        // Calculate x and y positions
-        this.startX = this.ghostX;
-        this.startY = this.ghostY;
       }
       // When not in tunneling
       else {
@@ -193,10 +185,8 @@ class Ghost {
           bestDirection = "right";
         }
   
-        // Set target tile based on bestDirection
+        // Set current direction based on bestDirection
         this.currentDirection = bestDirection;
-        this.startX = this.ghostX;
-        this.startY = this.ghostY;
   
         if (bestDirection === "up") {
           this.pathTargetRow = this.row - 1;
@@ -217,6 +207,8 @@ class Ghost {
       }
 
       // Common x and y calcualtions
+      this.startX = this.ghostX;
+      this.startY = this.ghostY;
       this.targetX = this.pathTargetCol * cellSize + cellSize/2;
       this.targetY = this.pathTargetRow * cellSize + cellSize/2;
       this.progress = 0;
@@ -233,6 +225,19 @@ class Ghost {
         this.ghostY = this.targetY;
         this.row = this.pathTargetRow;
         this.col = this.pathTargetCol;
+
+        // Teleport
+        if (this.row === TUNNEL_ROW) {
+          if (this.col <= LEFT_TUNNEL_POINT) {
+            this.col = RIGHT_TUNNEL_POINT;
+            this.ghostX = this.col * cellSize + cellSize/2;
+          }
+          else if (this.col >= RIGHT_TUNNEL_POINT) {
+            this.col = LEFT_TUNNEL_POINT;
+            this.ghostX = this.col * cellSize + cellSize/2;
+          }
+        }
+
         this.isMoving = false;
       }
       else {

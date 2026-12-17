@@ -16,8 +16,12 @@ const PINKY_DEFAULT_COL = 9;
 // Offset for drawing ghosts house gate
 const HOUSE_GATE_OFF_SET = 1;
 
-// Common tunnel row for pacman and ghosts
+// Tunnel row and boundary thresholds and both points
+const LEFT_TUNNEL_BOUND = 2; // Col 0, 1, 2 fall inside tunnel bound for ghosts
+const RIGHT_TUNNEL_BOUND = 16; // Col 16, 17, 18 fall inside tunnel bound for ghosts
 const TUNNEL_ROW = 9;
+const LEFT_TUNNEL_POINT = -1;
+const RIGHT_TUNNEL_POINT = 19;
 
 // Maze setup
 let maze;

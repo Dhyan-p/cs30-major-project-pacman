@@ -1,9 +1,5 @@
 // Source code for Pac-Man
 
-// Tunnel const off screen and tunnel row
-const LEFT_TUNNEL_POINT = -1;
-const RIGHT_TUNNEL_POINT = 19;
-
 // Pacman Point const
 const NORMAL_PILL_POINT = 10;
 const POWER_PILL_POINT = 50;
