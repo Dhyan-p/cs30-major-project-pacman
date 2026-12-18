@@ -13,6 +13,11 @@ const HOUSE_EXIT_COL = 9;
 const HOUSE_ENTERANCE_ROW = 8;
 const HOUSE_ENTERANCE_COL = 9;
 
+// Ghosts speed const
+const GHOST_NORMAL_SPEED = 0.075;
+const GHOST_FRIGHTENED_SPEED = 0.050;
+const GHOST_TUNNEL_SPEED = 0.040;
+
 // Coordinates of all 4 maze corners
 const MAZE_CORNERS = [
   {row: 1, col: 1}, // Top-left
@@ -33,20 +38,26 @@ class Ghost {
     this.targetCol = startCol;
     this.pathTargetRow = startRow; // Next tile to step into
     this.pathTargetCol = startCol;
+
     this.ghostX = 0;
     this.ghostY = 0;
     this.startX = 0;
     this.startY = 0;
     this.targetX = 0;
     this.targetY = 0;
+
     this.progress = 0;
-    this.ghostSpeed = 0.09;
+    this.ghostSpeed = GHOST_NORMAL_SPEED;
     this.isMoving = false;
     this.currentDirection = "up";
+
     this.ghostType = ghostType; // Ghost name
     this.currentFrame = 1;
+
+    this.isChasing = true; // Normal phase
     this.isScared = false; // When pacman eats power pills
     this.isDead = false; // When eaten by Pacman
+
     this.hasReachedCorner = false;
     this.hasEscapedHouse = false;
   }
@@ -146,6 +157,9 @@ class Ghost {
     if (!this.isMoving) {
       // While in tunneling
       if (this.row === TUNNEL_ROW && (this.col <= LEFT_TUNNEL_BOUND || this.col >= RIGHT_TUNNEL_BOUND)) {
+        // Set speed to tunnel speed
+        this.ghostSpeed = GHOST_TUNNEL_SPEED;
+
         // Keep moving in the current horizontal direction without distance calculation
         if (this.currentDirection === "left") {
           this.pathTargetRow = this.row;
@@ -158,6 +172,9 @@ class Ghost {
       }
       // When not in tunneling
       else {
+        // Set speed to normal
+        this.ghostSpeed = GHOST_NORMAL_SPEED;
+        
         // Calculate distance for all possible moves
         let TempUpDistance = this.getDirectionDistance(this.row - 1, this.col, "down", maze);
         let TempDownDistance = this.getDirectionDistance(this.row + 1, this.col, "up", maze);
@@ -270,7 +287,7 @@ class Blinky extends Ghost {
   }
 
   // Blinky specific targating
-  updateTarget(pacman) {
+  updateBlinkyTarget(pacman) {
     // Exit house first if still inside
     if (super.updateTarget()) {
       return;
@@ -293,5 +310,42 @@ class Blinky extends Ghost {
 class Pinky extends Ghost {
   constructor() {
     super(PINKY_DEFAULT_ROW, PINKY_DEFAULT_COL, "pinky");
+  }
+
+  // Pinky specific targating
+  updatePinkyTarget(pacman) {
+    // Exit house first if still inside
+    if (super.updateTarget()) {
+      return;
+    }
+
+    // Ambush target about 4 tiles ahead
+    let ambushDistance = 4;
+    let ambushRow = pacman.row;
+    let ambushCol = pacman.col;
+
+    if (pacman.currentDirection === "up") {
+      ambushRow -= ambushDistance;
+    }
+    else if (pacman.currentDirection === "down") {
+      ambushRow += ambushDistance;
+    }
+    else if (pacman.currentDirection === "left") {
+      ambushCol -= ambushDistance
+    }
+    else if (pacman.currentDirection === "right") {
+      ambushCol += ambushDistance;
+    }
+
+    // Check if pinky has reached the corner
+    if (!this.hasReachedCorner && this.row === this.targetRow && this.col === this.targetCol) {
+      this.hasReachedCorner = true;
+    }
+
+    // Set pinky's target tile
+    if (this.hasReachedCorner) {
+      this.targetRow = ambushRow;
+      this.targetCol = ambushCol;
+    }
   }
 }

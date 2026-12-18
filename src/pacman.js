@@ -9,27 +9,37 @@ const CHERRY_POINT = 100;
 const ARROW_OFF_SET = 0.2;
 const ARROW_SCALEING = 1.95;
 
+// Pac-Man speed const
+const PACMAN_NORMAL_SPEED = 0.080;
+const PACMAN_POWER_SPEED = 0.090; // When pacman eats power palets and ghosts are scared
+
 class PacMan {
   constructor(startRow, startCol) {
     this.row = startRow;
     this.col = startCol;
     this.targetRow = startRow;
     this.targetCol = startCol;
+
     this.pacmanX = 0;
     this.pacmanY = 0;
     this.startX = 0;
     this.startY = 0;
     this.targetX = 0;
     this.targetY = 0;
+
     this.progress = 0; // O at start 1 when reached the target
-    this.pacmanSpeed = 0.1; // How much progress increases per frame
+    this.pacmanSpeed = PACMAN_NORMAL_SPEED; // How much progress increases per frame
     this.isMoving = false;
+
     this.inTunnel = false; // True if try to move from left to right or right to left at row 9. Teleportation
     this.tunnelEntrance = null; // For ghosts targeting when pacman enters tunnel
+
     this.currentDirection = "left"; // Default direction
     this.nextDirection = "left"; // Player queue direction
     this.arrowDirection = "arrowLeft";
+
     this.curentPacmanFrame = 1;
+
     this.lives = 3;
     this.score = 0;
   }

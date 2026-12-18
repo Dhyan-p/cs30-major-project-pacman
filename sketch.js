@@ -240,12 +240,12 @@ function draw() {
   pacman.drawDirectionArrow(maze.gridConfig.cellSize);
 
   // Update and Draw blinky
-  blinky.updateTarget(pacman);
+  blinky.updateBlinkyTarget(pacman);
   blinky.moveGhost(maze);
   blinky.drawGhost(maze.gridConfig.cellSize);
 
   // Draw pinky and move when blink reached corner
-  pinky.updateTarget(pacman);
+  pinky.updatePinkyTarget(pacman);
   if (blinky.hasReachedCorner) {
     pinky.moveGhost(maze);
   }
