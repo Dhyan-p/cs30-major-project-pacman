@@ -31,13 +31,20 @@ let availableCorners = structuredClone(MAZE_CORNERS);
 
 // Parent class
 class Ghost {
-  constructor(startRow, startCol, ghostType) {
-    this.row = startRow;
-    this.col = startCol;
-    this.targetRow = startRow; // Ultimate target
-    this.targetCol = startCol;
-    this.pathTargetRow = startRow; // Next tile to step into
-    this.pathTargetCol = startCol;
+  constructor(ghostType) {
+    this.ghostType = ghostType; // Ghost name
+
+    // Get default spawn location based on type
+    let spawn = GHOST_SPAWNS[this.ghostType];
+    this.startRow = spawn.row;
+    this.startCol = spawn.col;
+
+    this.row = this.startRow;
+    this.col = this.startCol;
+    this.targetRow = this.startRow; // Ultimate target
+    this.targetCol = this.startCol;
+    this.pathTargetRow = this.startRow; // Next tile to step into
+    this.pathTargetCol = this.startCol;
 
     this.ghostX = 0;
     this.ghostY = 0;
@@ -50,16 +57,37 @@ class Ghost {
     this.ghostSpeed = GHOST_NORMAL_SPEED;
     this.isMoving = false;
     this.currentDirection = "up";
-
-    this.ghostType = ghostType; // Ghost name
     this.currentFrame = 1;
 
     this.isChasing = true; // Normal phase
     this.isScared = false; // When pacman eats power pills
     this.isDead = false; // When eaten by Pacman
-
     this.hasReachedCorner = false;
     this.hasEscapedHouse = false;
+  }
+
+  // Reset to spawn location
+  resetToSpawn(cellSize) {
+    let spawn = GHOST_SPAWNS[this.ghostType];
+    this.row = spawn.row;
+    this.col = spawn.col;
+    this.targetRow = spawn.row;
+    this.targetCol = spawn.col;
+    this.pathTargetRow = spawn.row;
+    this.pathTargetCol = spawn.col;
+
+    this.progress = 0;
+    this.ghostSpeed = GHOST_NORMAL_SPEED;
+    this.isMoving = false;
+    this.currentDirection = "up";
+
+    this.isChasing = true; // Normal phase
+    this.isScared = false; // When pacman eats power pills
+    this.isDead = false; // When eaten by Pacman
+    this.hasReachedCorner = false;
+    this.hasEscapedHouse = false;
+
+    this.initialPosition(cellSize);
   }
 
   // Assign random corner
@@ -283,7 +311,7 @@ class Ghost {
 // Child class of Ghost: Blinky
 class Blinky extends Ghost {
   constructor() {
-    super(BLINKY_DEFAULT_ROW, BLINKY_DEFAULT_COL, "blinky");
+    super("blinky");
   }
 
   // Blinky specific targating
@@ -309,7 +337,7 @@ class Blinky extends Ghost {
 // Child class of Ghost: Pinky
 class Pinky extends Ghost {
   constructor() {
-    super(PINKY_DEFAULT_ROW, PINKY_DEFAULT_COL, "pinky");
+    super("pinky");
   }
 
   // Pinky specific targating

@@ -5,13 +5,17 @@
 // Extra for Experts:
 // - describe what you did to take this project "above and beyond"
 
-// Default row and col of characters
+// Default row and col of pacman
 const PACMAN_DEFAULT_ROW = 15;
 const PACMAN_DEFAULT_COL = 9;
-const BLINKY_DEFAULT_ROW = 8;
-const BLINKY_DEFAULT_COL = 9;
-const PINKY_DEFAULT_ROW = 9;
-const PINKY_DEFAULT_COL = 9;
+
+// Default row and col of all ghosts
+const GHOST_SPAWNS = {
+  blinky : {row: 8, col: 9},
+  pinky: {row: 9, col: 9},
+  inky: {row: 9, col: 8},
+  clyde: {row: 9, col: 10},
+}
 
 // Offset for drawing ghosts house gate
 const HOUSE_GATE_OFF_SET = 1;
@@ -229,8 +233,7 @@ function draw() {
   
   // Reload when pills are eaten
   if (maze.isGridEmpty()) {
-    maze.reloadGrid();
-    pacman.resetToSpawn(maze.gridConfig.cellSize);
+    maze.reloadGrid([pacman, blinky, pinky]);
   }
 
   // Update and draw pacman

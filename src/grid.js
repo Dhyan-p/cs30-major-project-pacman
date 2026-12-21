@@ -83,9 +83,13 @@ class MazeGrid {
   }
 
   // Reload grid once empty
-  reloadGrid() {
+  reloadGrid(character) {
     this.currentMatrix = structuredClone(this.matrix);
     this.setupPills();
+
+    for (let char of character) {
+      char.resetToSpawn(this.gridConfig.cellSize);
+    }
   }
 
   // Check if all pills are eaten
