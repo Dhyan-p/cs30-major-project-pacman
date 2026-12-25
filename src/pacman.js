@@ -42,6 +42,9 @@ class PacMan {
 
     this.lives = 3;
     this.score = 0;
+
+    this.isDying = false;
+    this.deathFrame = 1; // Default frame (first frame)
   }
 
   // Initial position
@@ -52,6 +55,47 @@ class PacMan {
     this.startY = this.pacmanY;
     this.targetX = this.pacmanX;
     this.targetY = this.pacmanY;
+  }
+
+  // Trigger death sequence when called
+  startDeathAnimation() {
+    this.isDying = true;
+    this.deathFrame = 1;
+  }
+
+  // Draw death sprite during death state
+  drawDeath(cellSize) {
+    push();
+    let pacmanDeathImg = pacmanAssets.death;
+
+    // Image variables
+    let dx = this.pacmanX;
+    let dy = this.pacmanY;
+    let size = cellSize;
+
+    // Sprite frame start position, width, and height
+    let sWidth = Math.floor(pacmanDeathImg.width / pacmanAssets.numsFrameDeathNError);
+    let sHeight = pacmanDeathImg.height;
+    let sy = 0;
+    let sx = Math.floor((this.deathFrame - 1) * sWidth);
+
+    imageMode(CENTER);
+    image(pacmanDeathImg, dx, dy, size, size, sx, sy, sWidth, sHeight);
+    pop();
+  }
+
+  // Death animation frames
+  animateDeath() {
+    if (this.deathFrame < pacmanAssets.numsFrameDeathNError) {
+      this.deathFrame++;
+    }
+    // When animation completes
+    else {
+      this.isDying = false;
+      this.lives--;
+      return true;
+    }
+    return false;
   }
 
   // Reset pacman to spawn when reload the grid
@@ -66,6 +110,8 @@ class PacMan {
     this.currentDirection = "left";
     this.nextDirection = "left";
     this.arrowDirection = "arrowLeft";
+    this.isDying = false;
+    this.deathFrame = 1;
 
     this.initialPosition(cellSize);
   }

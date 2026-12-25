@@ -27,8 +27,9 @@ const TUNNEL_ROW = 9;
 const LEFT_TUNNEL_POINT = -1;
 const RIGHT_TUNNEL_POINT = 19;
 
-// Maze setup
+// Maze and Collision setup
 let maze;
+let collisionManager;
 
 // Characters
 let pacman;
@@ -72,7 +73,7 @@ let pacmanAssets = {
   left: null,
   right: null,
   up: null,
-  numsFrameDeathNError: 11,
+  numsFrameDeathNError: 12,
   numsFrame: 4,
 };
 
@@ -198,19 +199,40 @@ async function setup() {
   // Initialize ghosts
   blinky = new Blinky();
   blinky.initialPosition(maze.gridConfig.cellSize);
-  // Temperory
-  blinky.startTime = millis();
   pinky = new Pinky();
   pinky.initialPosition(maze.gridConfig.cellSize);
 
+  // Initialize Collision Manager
+  collisionManager = new CollisionManager();
   // Pacman frame interval
   window.setInterval(changePacmanFrame, 100);
   window.setInterval(changeGhostFrame, 150);
+  window.setInterval(changePacmanDeathFrame, 120);
 }
 
 // Animate pacman frame
 function changePacmanFrame() {
   pacman.animateFrame();
+}
+
+// Animate pacman death frame
+function changePacmanDeathFrame() {
+  if (pacman.isDying) {
+    let animationFinished = pacman.animateDeath();
+
+    if (animationFinished) {
+      if (pacman.lives > 0) {
+        // Reset Pac-Man and all ghosts back to spawn
+        pacman.resetToSpawn(maze.gridConfig.cellSize);
+        blinky.resetToSpawn(maze.gridConfig.cellSize);
+        pinky.resetToSpawn(maze.gridConfig.cellSize);
+      }
+      else {
+        // When no lives are left
+        console.log("GAME OVER");
+      }
+    }
+  }
 }
 
 // Animate ghost frame
@@ -230,36 +252,44 @@ function draw() {
   // Setup Grid
   maze.drawWalls();
   maze.drawPills();
+
+  // When pacman is dying
+  if (pacman.isDying) {
+    // Draw pacman death animation and freeze the game
+    pacman.drawDeath(maze.gridConfig.cellSize);
+  }
+  // Normal state
+  else {
+    // Reload when pills are eaten
+    if (maze.isGridEmpty()) {
+      maze.reloadGrid([pacman, blinky, pinky]);
+    }
   
-  // Reload when pills are eaten
-  if (maze.isGridEmpty()) {
-    maze.reloadGrid([pacman, blinky, pinky]);
+    // Update and draw pacman
+    pacman.movePacman(maze);
+    pacman.drawPacman(maze.gridConfig.cellSize);
+    pacman.drawDirectionArrow(maze.gridConfig.cellSize);
+  
+    // Update and Draw blinky
+    blinky.updateBlinkyTarget(pacman);
+    blinky.moveGhost(maze);
+    blinky.drawGhost(maze.gridConfig.cellSize);
+  
+    // Draw pinky and move when blink reached corner
+    pinky.updatePinkyTarget(pacman);
+    if (blinky.hasReachedCorner) {
+      pinky.moveGhost(maze);
+    }
+    pinky.drawGhost(maze.gridConfig.cellSize);
+  
+    // Master collision manager
+    collisionManager.handleCollisions(pacman, [blinky, pinky], maze);
+    
+    // Draw HUD & Gate
+    drawHouseGate();
+    drawScore();
+    drawLives();
   }
-
-  // Update and draw pacman
-  pacman.movePacman(maze);
-  pacman.checkPillCollision(maze);
-  pacman.drawPacman(maze.gridConfig.cellSize);
-  pacman.drawDirectionArrow(maze.gridConfig.cellSize);
-
-  // Update and Draw blinky
-  blinky.updateBlinkyTarget(pacman);
-  blinky.moveGhost(maze);
-  blinky.drawGhost(maze.gridConfig.cellSize);
-
-  // Draw pinky and move when blink reached corner
-  pinky.updatePinkyTarget(pacman);
-  if (blinky.hasReachedCorner) {
-    pinky.moveGhost(maze);
-  }
-  pinky.drawGhost(maze.gridConfig.cellSize);
-
-  // Draw the house gate
-  drawHouseGate();
-
-  // Draw HUD
-  drawScore();
-  drawLives();
 }
 
 // Draw house gate where ghost can get out but can't go in
