@@ -36,6 +36,9 @@ let pacman;
 let blinky;
 let pinky;
 
+let gameState = "START_MENU";
+let gameStartTime;
+
 // Character Assets Objects
 // For all the assets keep this in mind: when you see numsFrame it is the base number of images in a sprite sheet and when you see something added to numsFrame that refers to the specific image for example; numsFrameDeathNError in pacmanAssets refer to death and error image frames not the other images and the numsFrame in pacmanAssets refer to all other image that has not been specified.
 // Pickups Assets
@@ -182,6 +185,18 @@ async function preLoadImages() {
   pinkyAssets.up = await loadImage("assets/character/ghosts/pinky/pinky_up.png");
 }
 
+// Start Game
+function StartGame() {
+  document.getElementById('start-overlay').classList.add('open');
+  gameState = "PLAYING";
+  gameStartTime = millis(); // Record exact time PLAY button is clicked
+}
+
+// Triggered when game over text finishes
+function showHomeScreen() {
+  document.getElementById('start-overlay').classList.remove('open');
+  gameState = "START_MENU";
+}
 
 async function setup() {
   await preLoadImages();
@@ -208,6 +223,8 @@ async function setup() {
   window.setInterval(changePacmanFrame, 100);
   window.setInterval(changeGhostFrame, 150);
   window.setInterval(changePacmanDeathFrame, 120);
+
+  document.getElementById('play-btn').addEventListener('click', StartGame);
 }
 
 // Animate pacman frame
@@ -229,7 +246,10 @@ function changePacmanDeathFrame() {
       }
       else {
         // When no lives are left
-        console.log("GAME OVER");
+        gameState = "GAME_OVER_TEXT";
+
+        // Wait 2s and then close curtains
+        setTimeout(handleGameOver, 2000);
       }
     }
   }
@@ -253,43 +273,74 @@ function draw() {
   maze.drawWalls();
   maze.drawPills();
 
-  // When pacman is dying
-  if (pacman.isDying) {
-    // Draw pacman death animation and freeze the game
-    pacman.drawDeath(maze.gridConfig.cellSize);
-  }
-  // Normal state
-  else {
-    // Reload when pills are eaten
-    if (maze.isGridEmpty()) {
-      maze.reloadGrid([pacman, blinky, pinky]);
-    }
-  
-    // Update and draw pacman
-    pacman.movePacman(maze);
+  if (gameState === "START_MENU") {
     pacman.drawPacman(maze.gridConfig.cellSize);
-    pacman.drawDirectionArrow(maze.gridConfig.cellSize);
-  
-    // Update and Draw blinky
-    blinky.updateBlinkyTarget(pacman);
-    blinky.moveGhost(maze);
     blinky.drawGhost(maze.gridConfig.cellSize);
-  
-    // Draw pinky and move when blink reached corner
-    pinky.updatePinkyTarget(pacman);
-    if (blinky.hasReachedCorner) {
-      pinky.moveGhost(maze);
-    }
     pinky.drawGhost(maze.gridConfig.cellSize);
-  
-    // Master collision manager
-    collisionManager.handleCollisions(pacman, [blinky, pinky], maze);
-    
+
     // Draw HUD & Gate
     drawHouseGate();
     drawScore();
     drawLives();
   }
+  else if (gameState === "PLAYING") {
+    // When pacman is dying
+    if (pacman.isDying) {
+      // Draw pacman death animation and freeze the game
+      pacman.drawDeath(maze.gridConfig.cellSize);
+    }
+    // Normal state
+    else {
+      // Reload when pills are eaten
+      if (maze.isGridEmpty()) {
+        maze.reloadGrid([pacman, blinky, pinky]);
+      }
+    
+      // Update and draw pacman
+      pacman.movePacman(maze);
+      pacman.drawPacman(maze.gridConfig.cellSize);
+      pacman.drawDirectionArrow(maze.gridConfig.cellSize);
+    
+      // Update and Draw blinky
+      blinky.updateBlinkyTarget(pacman);
+      blinky.moveGhost(maze);
+      blinky.drawGhost(maze.gridConfig.cellSize);
+    
+      // Draw pinky and move when blink reached corner
+      pinky.updatePinkyTarget(pacman);
+      if (blinky.hasReachedCorner) {
+        pinky.moveGhost(maze);
+      }
+      pinky.drawGhost(maze.gridConfig.cellSize);
+    
+      // Master collision manager
+      collisionManager.handleCollisions(pacman, [blinky, pinky], maze);
+  
+      // Draw HUD & Gate
+      drawHouseGate();
+      drawScore();
+      drawLives();
+    }
+  }
+  else if (gameState === "GAME_OVER_TEXT") {
+    // Draw static game characters without moving them
+    pacman.drawPacman(maze.gridConfig.cellSize);
+    blinky.drawGhost(maze.gridConfig.cellSize);
+    pinky.drawGhost(maze.gridConfig.cellSize);
+
+    // Draw HUD & Gate
+    drawHouseGate();
+    drawScore();
+    drawLives();
+
+    // Draw red GAME OVER text in center of screen
+    fill("red");
+    textSize(28);
+    textAlign(CENTER, CENTER);
+    textFont('Press Start 2P');
+    text("GAME OVER", width/2, height/2);
+  }
+
 }
 
 // Draw house gate where ghost can get out but can't go in
@@ -333,6 +384,28 @@ function drawLives() {
     image(livesImg, nextX, dy, size, size, sx, sy, sWidth, sHeight);
   }
   pop();
+}
+
+// Helper function to return home and reset the game state
+function handleGameOver() {
+  showHomeScreen();
+  resetFullGame(); // Reset pacman, lives, score, and ghost positions
+}
+
+function resetFullGame() {
+  let cellSize = maze.gridConfig.cellSize;
+
+  // Reset Pac-Man stats back to default
+  pacman.lives = 3;
+  pacman.score = 0;
+
+  // Reset Pac-Man and Ghost positions back to spawn
+  pacman.resetToSpawn(cellSize);
+  blinky.resetToSpawn(cellSize);
+  pinky.resetToSpawn(cellSize);
+
+  // Reset maze grid matrix and reload all eaten pills
+  maze.reloadGrid([pacman, blinky, pinky]);
 }
 
 function windowResized() {

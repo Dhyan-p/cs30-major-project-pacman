@@ -87,6 +87,9 @@ class Ghost {
     this.hasReachedCorner = false;
     this.hasEscapedHouse = false;
 
+    // Reset available corners
+    availableCorners = structuredClone(MAZE_CORNERS);
+
     this.initialPosition(cellSize);
   }
 
@@ -327,7 +330,7 @@ class Blinky extends Ghost {
     }
 
     // Switch to targeting pacman once reached the target and scatter time is ended
-    if (this.hasReachedCorner && millis() >= SCATTER_DURATION) {
+    if (this.hasReachedCorner && (millis() - gameStartTime) >= SCATTER_DURATION) {
       this.targetRow = pacman.row;
       this.targetCol = pacman.col;
     }
