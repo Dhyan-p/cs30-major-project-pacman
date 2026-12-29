@@ -37,7 +37,7 @@ let blinky;
 let pinky;
 
 // Character Assets Objects
-// For all the assets keep this in mind: when you see numsFrame it is the base number of images in a sprite sheet and when you see something added to numsFrame that refers to the specific image for example; numsFrameDeathNError in pacmanAssets refer to death and error image frames not the other images and the numsFrame in pacmanAssets refer to all other image that has been not specified.
+// For all the assets keep this in mind: when you see numsFrame it is the base number of images in a sprite sheet and when you see something added to numsFrame that refers to the specific image for example; numsFrameDeathNError in pacmanAssets refer to death and error image frames not the other images and the numsFrame in pacmanAssets refer to all other image that has not been specified.
 // Pickups Assets
 let pickups = {
   cherry: null,
